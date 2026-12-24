@@ -13,7 +13,7 @@ Ce document suit l'ordre du sujet. Les mesures proviennent d'exécutions réelle
 | 5 | Nettoyage, jeton, API-02, API-03 | Fait |
 | 6 | API-04 à API-08, schéma JSON (API-09) | Fait |
 | 7 | Indépendance, journaux, tags | Fait, sauf la configuration « smoke » dans IntelliJ |
-| 8 | GitHub Actions | `ci.yml` écrit ; **dépôt GitHub, push et observation du pipeline à faire** |
+| 8 | GitHub Actions | Fait : pipeline vérifié sur [Bl-lh/tp5-tests](https://github.com/Bl-lh/tp5-tests/actions) |
 
 ## Commandes
 
@@ -222,13 +222,17 @@ Le fichier `.github/workflows/ci.yml` contient deux jobs :
 
 `permissions: contents: read` applique le moindre privilège, et `if: always()` publie les rapports même après un échec.
 
-**Reste à faire sur GitHub**
-1. Créer un dépôt vide et y pousser le contenu de `tp5-tests` (`.github` doit être **à la racine** du dépôt).
-2. Onglet *Actions* : vérifier l'enchaînement des deux jobs et télécharger `unit-reports` et `api-reports`.
-3. Sur une branche de travail, remplacer par exemple `100, 7, 630` par `100, 7, 999`, pousser, puis observer : `unit-tests` échoue et `api-tests` est ignoré (*skipped*).
-4. Rétablir la valeur et pousser à nouveau.
+**Résultats observés sur GitHub Actions**
 
-Simulation locale du point 3 : le build s'arrête à la phase `test`. `target/surefire-reports` existe, mais **pas** `target/site/jacoco`, car le rapport JaCoCo est généré plus tard, à la phase `verify`.
+| Exécution | `unit-tests` | `api-tests` | Artefacts publiés |
+|---|---|---|---|
+| [Premier push sur `main`](https://github.com/Bl-lh/tp5-tests/actions/runs/51684554451) | succès | succès | `unit-reports`, `api-reports` |
+| [`demo-echec` : assertion fausse](https://github.com/Bl-lh/tp5-tests/actions/runs/51684896967) | **échec** | **ignoré** (*skipped*) | `unit-reports` seulement |
+| [`demo-echec` : test supprimé](https://github.com/Bl-lh/tp5-tests/actions/runs/51684905274) | succès | succès | `unit-reports`, `api-reports` |
+
+Le test de démonstration (`DemoEchecTest`) attendait 999 au lieu de 630. Son échec a bloqué le second job grâce à `needs`, mais les rapports unitaires sont restés téléchargeables grâce à `if: always()`.
+
+Lors de cet échec, `unit-reports` est bien plus petit (8,7 Ko au lieu de 70,5 Ko). La même erreur reproduite en local l'explique : le build s'arrête à la phase `test`. `target/surefire-reports` existe, mais **pas** `target/site/jacoco`, car le rapport JaCoCo est généré plus tard, à la phase `verify`.
 
 **Q17. Assertion incorrecte ou seuil JaCoCo non respecté ?**
 
