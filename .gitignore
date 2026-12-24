@@ -1,0 +1,7 @@
+target/
+.idea/
+.vscode/
+*.iml
+
+# Enonce du professeur, non publie
+*.pdf

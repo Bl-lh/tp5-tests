@@ -1,0 +1,51 @@
+name: TP5 - Tests automatisés
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Tests unitaires et couverture
+        run: mvn -B clean verify -DskipITs
+      - name: Rapports unitaires et JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+
+  api-tests:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Exécution des tests API
+        run: mvn -B clean verify
+      - name: Publication des rapports API
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-reports
+          path: target/failsafe-reports/
